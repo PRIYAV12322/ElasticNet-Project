@@ -4,31 +4,38 @@ from sklearn.linear_model import ElasticNet
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, r2_score
 
-# Generate random dataset
+# ---- Data ----
 np.random.seed(42)
-X = 2 * np.random.rand(100, 1)
-y = 4 + 3 * X + np.random.randn(100, 1)
+X = 2 * np.random.rand(120, 1)
+y = 4 + 3 * X[:, 0] + np.random.randn(120)
 
-# Train-test split
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+# ---- Split ----
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
 
-# ElasticNet model
+# ---- Model ----
 model = ElasticNet(alpha=0.1, l1_ratio=0.5, random_state=42)
 model.fit(X_train, y_train)
-
-# Predictions
 y_pred = model.predict(X_test)
 
-# Print results
-print("Coefficient:", model.coef_)
-print("Intercept:", model.intercept_)
-print("Mean Squared Error:", mean_squared_error(y_test, y_pred))
-print("R2 Score:", r2_score(y_test, y_pred))
+# ---- Metrics ----
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
 
-# Plot
-plt.scatter(X_test, y_test, color="blue", label="Actual")
-plt.plot(X_test, y_pred, color="red", linewidth=2, label="Predicted")
+print(f"Coefficient: {model.coef_}")
+print(f"Intercept: {model.intercept_}")
+print(f"Mean Squared Error: {mse}")
+print(f"R2 Score: {r2}")
+
+# ---- Plot (save to file) ----
+plt.figure(figsize=(6, 4))
+plt.scatter(X_test, y_test, label="Actual")
+order = np.argsort(X_test[:, 0])
+plt.plot(X_test[order], y_pred[order], linewidth=2, label="ElasticNet")
 plt.xlabel("X")
 plt.ylabel("y")
+plt.title("ElasticNet Regression")
 plt.legend()
-plt.show()
+plt.tight_layout()
+plt.savefig("elasticnet_plot.png", dpi=150, bbox_inches="tight")
